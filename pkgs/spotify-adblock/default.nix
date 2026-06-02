@@ -14,11 +14,11 @@ rustPlatform.buildRustPackage rec {
   src = fetchFromGitHub {
     owner = "abba23";
     repo = pname;
-    rev = "fc0d2e21d886f5dbb9dc1f20ad51daaddd2cf737";
-    hash = "sha256-rjgLrJ42eFST3aEcc59UWi7kpwoxzE0oDhY0Bvb7yOg==";
+    rev = "813d3451c53126bf1941baaf8dd37f1152c3f412";
+    hash = "sha256-nwiX2wCZBKRTNPhmrurWQWISQdxgomdNwcIKG2kSQsE=";
   };
 
-  cargoHash = "sha256-wPV+ZY34OMbBrjmhvwjljbwmcUiPdWNHFU3ac7aVbIQ=";
+  cargoHash = "sha256-oGpe+kBf6kBboyx/YfbQBt1vvjtXd1n2pOH6FNcbF8M=";
 
   meta = with lib; {
     description = "Adblocker for Spotify";
