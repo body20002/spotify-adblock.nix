@@ -4,8 +4,10 @@
   rustPlatform,
   makeDesktopItem,
   spotify,
+  makeWrapper,
 }:
 rustPlatform.buildRustPackage rec {
+  nativeBuildInputs = [makeWrapper];
   pname = "spotify-adblock";
   version = "1.0.3";
 
@@ -16,7 +18,7 @@ rustPlatform.buildRustPackage rec {
     hash = "sha256-rjgLrJ42eFST3aEcc59UWi7kpwoxzE0oDhY0Bvb7yOg==";
   };
 
-  cargoHash = "sha256-oGpe+kBf6kBboyx/YfbQBt1vvjtXd1n2pOH6FNcbF8M=";
+  cargoHash = "sha256-wPV+ZY34OMbBrjmhvwjljbwmcUiPdWNHFU3ac7aVbIQ=";
 
   meta = with lib; {
     description = "Adblocker for Spotify";
@@ -45,5 +47,9 @@ rustPlatform.buildRustPackage rec {
     echo "Copying default config.toml"
     mkdir -p $out/etc/spotify-adblock
     cp ${src}/config.toml $out/etc/spotify-adblock
+    echo "Creating wrapper script for nix run..."
+    makeWrapper ${spotify}/bin/spotify $out/bin/spotify-adblock \
+      --set LD_PRELOAD $out/lib/libspotifyadblock.so \
+      --add-flags "%U"
   '';
 }
