@@ -1,0 +1,64 @@
+name: Update spotify-adblock
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spotify-adblock-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          github_access_token: ${{ github.token }}
+
+      - name: Update package pin
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/update.py
+          if git diff --quiet -- pkgs/spotify-adblock/default.nix; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No package update available."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run unit tests
+        if: steps.update.outputs.changed == 'true'
+        run: python3 -m unittest discover -s tests -v
+      - name: Check pinned ad-block rules
+        if: steps.update.outputs.changed == 'true'
+        run: python3 tests/check_rules.py
+
+      - name: Commit and push
+        if: steps.update.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^[[:space:]]*version = "\([^"]*\)";/\1/p' pkgs/spotify-adblock/default.nix)
+          rev=$(sed -n 's/^[[:space:]]*rev = "\([^"]*\)";/\1/p' pkgs/spotify-adblock/default.nix)
+          git add pkgs/spotify-adblock/default.nix
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "chore: update spotify-adblock to ${version} (${rev:0:7})"
+          git push origin HEAD:main

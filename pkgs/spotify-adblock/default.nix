@@ -9,16 +9,16 @@
 rustPlatform.buildRustPackage rec {
   nativeBuildInputs = [makeWrapper];
   pname = "spotify-adblock";
-  version = "1.0.3";
+  version = "1.2.0";
 
   src = fetchFromGitHub {
     owner = "abba23";
     repo = pname;
-    rev = "813d3451c53126bf1941baaf8dd37f1152c3f412";
-    hash = "sha256-nwiX2wCZBKRTNPhmrurWQWISQdxgomdNwcIKG2kSQsE=";
+    rev = "0f1873638f5dd0ccd62741a518bbe4ccc7670cf9";
+    hash = "sha256-zQiEByj/OjOMgy3JSjk3RyPAX//yYt/2s84f5Ok1uTI=";
   };
 
-  cargoHash = "sha256-oGpe+kBf6kBboyx/YfbQBt1vvjtXd1n2pOH6FNcbF8M=";
+  cargoHash = "sha256-IZ1KCEV2tljCsdmNGZ53nE4PCxcVuGLL5sk9UYWZWK0=";
 
   meta = with lib; {
     description = "Adblocker for Spotify";
